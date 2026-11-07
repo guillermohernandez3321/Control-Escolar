@@ -5,3 +5,6 @@ config/conexion.php
 Thumbs.db
 desktop.ini
 .DS_Store
+
+# Notas personales de trabajo (no son parte del programa)
+CLAUDE.md
