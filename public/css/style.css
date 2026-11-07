@@ -1,0 +1,89 @@
+/* =====================================================
+   AsisNota: estilos de todo el sistema
+   ===================================================== */
+
+/* 1. Colores del sistema: cámbialos aquí y cambian en todas las páginas */
+:root {
+    --azul:       #1f4e79;
+    --fondo:      #eef2f7;
+    --blanco:     #ffffff;
+    --rojo-fondo: #fde2e2;
+    --rojo-texto: #a40000;
+} 
+
+/* 2. Estilos generales (todas las páginas) */
+body {
+    font-family: Arial, sans-serif;
+    background: var(--fondo);
+    margin: 0;
+}
+
+.error {
+    background: var(--rojo-fondo);
+    color: var(--rojo-texto);
+    padding: 8px;
+    border-radius: 4px;
+}
+
+/* 3. Página de login */
+.pagina-login {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.pagina-login form {
+    background: var(--blanco);
+    padding: 30px;
+    border-radius: 8px;
+    width: 300px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.pagina-login h1 {
+    margin-top: 0;
+    text-align: center;
+    color: var(--azul);
+}
+
+.pagina-login label {
+    display: block;
+    margin-top: 12px;
+}
+
+.pagina-login input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    box-sizing: border-box;
+}
+
+.pagina-login button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 20px;
+    background: var(--azul);
+    color: var(--blanco);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* 4. Barra azul de arriba (páginas internas) */
+header {
+    background: var(--azul);
+    color: var(--blanco);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header a {
+    color: var(--blanco);
+}
+
+main {
+    padding: 30px;
+}

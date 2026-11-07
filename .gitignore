@@ -1,0 +1,7 @@
+# Datos de conexión con la contraseña real: NUNCA subir
+config/conexion.php
+
+# Archivos del sistema operativo
+Thumbs.db
+desktop.ini
+.DS_Store
