@@ -37,7 +37,7 @@ require_once __DIR__ . '/../includes/encabezado.php';
     <h2>Panel del director</h2>
     <p>Desde aquí podrás administrar tu escuela (próximamente):</p>
     <ul>
-        <li>Configuración de la escuela</li>
+        <li><a href="escuela.php">Configuración de la escuela</a></li>
         <li>Períodos</li>
         <li>Maestros</li>
         <li>Grados</li>

@@ -87,3 +87,70 @@ header a {
 main {
     padding: 30px;
 }
+
+
+
+/* 5. Tablas de datos (páginas del director) */
+.tabla {
+    border-collapse: collapse;
+    background: var(--blanco);
+    margin: 15px 0;
+    min-width: 400px;
+}
+
+.tabla th,
+.tabla td {
+    border: 1px solid #cfd8e3;
+    padding: 8px 12px;
+    text-align: left;
+}
+
+.tabla th {
+    background: #dde6f0;
+    color: var(--azul);
+}
+
+
+
+
+/* 6. Formularios de las páginas internas */
+.formulario {
+    background: var(--blanco);
+    padding: 20px 25px;
+    border-radius: 8px;
+    max-width: 450px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.formulario label {
+    display: block;
+    margin-top: 12px;
+    font-weight: bold;
+    color: var(--azul);
+}
+
+.formulario input {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    box-sizing: border-box;
+    font-weight: normal;
+}
+
+.formulario button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    background: var(--azul);
+    color: var(--blanco);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+/* Mensaje cuando algo se guardó bien */
+.exito {
+    background: #e2f5e4;
+    color: #1e6b2c;
+    padding: 8px;
+    border-radius: 4px;
+}
