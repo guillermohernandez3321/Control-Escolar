@@ -17,7 +17,19 @@ $filtro = (string) ($_GET['grado'] ?? '');
 if (!in_array($filtro, $ids_grados, true)) { $filtro = ''; }
 $volver = 'alumnos.php' . ($filtro !== '' ? '?grado=' . urlencode($filtro) : '');
 
-$errores = [];
+// Buscar un alumno SOLO si es de esta escuela
+function buscar_alumno(PDO $conexion, $id): ?array
+{
+    $c = $conexion->prepare(
+        'SELECT a.* FROM alumnos a JOIN grados g ON g.id = a.grado_id
+         WHERE a.id = ? AND g.escuela_id = ?'
+    );
+    $c->execute([$id, $_SESSION['escuela_id']]);
+    return $c->fetch() ?: null;
+}
+
+$errores  = [];
+$editando = isset($_GET['editar']) ? buscar_alumno($conexion, $_GET['editar']) : null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verificar();
@@ -35,8 +47,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirigir($volver);
     }
 
-    // B) Agregar alumno
-    if ($accion === 'agregar') {
+    // B) Eliminar (solo si no tiene asistencia ni notas; si tiene, se usa "Retirar")
+    if ($accion === 'eliminar') {
+        $alumno = buscar_alumno($conexion, $_POST['id'] ?? 0);
+        if ($alumno) {
+            try {
+                $conexion->prepare('DELETE FROM alumnos WHERE id = ?')->execute([$alumno['id']]);
+                guardar_mensaje('exito', 'Alumno eliminado.');
+            } catch (PDOException $ex) {
+                if (!esta_en_uso($ex)) { throw $ex; }
+                guardar_mensaje('error', 'No se puede eliminar: el alumno ya tiene asistencia o notas. Usa "Retirar".');
+            }
+        }
+        redirigir($volver);
+    }
+
+    // C) Agregar o editar alumno
+    if ($accion === 'agregar' || $accion === 'editar') {
+        if ($accion === 'editar') {
+            $editando = buscar_alumno($conexion, $_POST['id'] ?? 0);
+            if (!$editando) { redirigir('alumnos.php'); }
+        }
         $grado_id = (string) ($_POST['grado_id'] ?? '');
         $carnet   = trim($_POST['codigo_carnet'] ?? '');
         $nombre   = trim($_POST['nombre'] ?? '');
@@ -49,11 +80,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (count($errores) === 0) {
             try {
-                $guardar = $conexion->prepare(
-                    'INSERT INTO alumnos (grado_id, codigo_carnet, nombre, apellido) VALUES (?, ?, ?, ?)'
-                );
-                $guardar->execute([$grado_id, $carnet, $nombre, $apellido]);
-                guardar_mensaje('exito', "Alumno(a) $nombre $apellido registrado(a).");
+                if ($accion === 'agregar') {
+                    $guardar = $conexion->prepare(
+                        'INSERT INTO alumnos (grado_id, codigo_carnet, nombre, apellido) VALUES (?, ?, ?, ?)'
+                    );
+                    $guardar->execute([$grado_id, $carnet, $nombre, $apellido]);
+                    guardar_mensaje('exito', "Alumno(a) $nombre $apellido registrado(a).");
+                } else {
+                    $guardar = $conexion->prepare(
+                        'UPDATE alumnos SET grado_id = ?, codigo_carnet = ?, nombre = ?, apellido = ? WHERE id = ?'
+                    );
+                    $guardar->execute([$grado_id, $carnet, $nombre, $apellido, $editando['id']]);
+                    guardar_mensaje('exito', "Datos de $nombre $apellido actualizados.");
+                }
                 redirigir('alumnos.php?grado=' . urlencode($grado_id));
             } catch (PDOException $ex) {
                 if (!es_duplicado($ex)) { throw $ex; }
@@ -101,20 +140,22 @@ require_once __DIR__ . '/../includes/encabezado.php';
 
 <div class="tabla-scroll">
 <table class="tabla">
-    <tr><th>Carnet</th><th>Nombre</th><th>Grado</th><th>Estado</th><th>Acción</th></tr>
+    <tr><th>Carnet</th><th>Nombre</th><th>Grado</th><th>Estado</th><th>Acciones</th></tr>
     <?php foreach ($alumnos as $a): ?>
-        <tr<?= $a['activo'] ? '' : ' class="inactivo"' ?>>
+        <tr class="<?= $a['activo'] ? '' : 'inactivo' ?><?= $editando && $editando['id'] == $a['id'] ? ' editando' : '' ?>">
             <td><?= e($a['codigo_carnet']) ?></td>
             <td><?= e($a['apellido'] . ', ' . $a['nombre']) ?></td>
             <td><?= e($a['grado'] . ' ' . $a['seccion']) ?></td>
             <td><?= $a['activo'] ? 'Activo' : 'Retirado' ?></td>
-            <td>
+            <td class="acciones">
+                <a href="alumnos.php?editar=<?= e($a['id']) ?><?= $filtro !== '' ? '&amp;grado=' . e($filtro) : '' ?>">Editar</a>
                 <form method="post" action="<?= e($volver) ?>" class="en-linea">
                     <?= csrf_campo() ?>
                     <input type="hidden" name="accion" value="cambiar_estado">
                     <input type="hidden" name="id" value="<?= e($a['id']) ?>">
                     <button type="submit"><?= $a['activo'] ? 'Retirar' : 'Reactivar' ?></button>
                 </form>
+                <?= boton_eliminar((int) $a['id'], '¿Eliminar a ' . $a['nombre'] . ' ' . $a['apellido'] . '?', $volver) ?>
             </td>
         </tr>
     <?php endforeach; ?>
@@ -125,32 +166,41 @@ require_once __DIR__ . '/../includes/encabezado.php';
 </div>
 <p><?= count($alumnos) ?> alumno(s).</p>
 
-<h2>Registrar alumno</h2>
+<?php $form = $_POST ?: ($editando ?? ['grado_id' => $filtro]); ?>
+<h2><?= $editando ? 'Editar alumno' : 'Registrar alumno' ?></h2>
 <?php if (count($grados) === 0): ?>
     <p class="aviso">Primero crea al menos un <a href="grados.php">grado</a>.</p>
 <?php else: ?>
-<form method="post" class="formulario">
+<form method="post" action="<?= e($volver) ?>" class="formulario">
     <?= csrf_campo() ?>
-    <input type="hidden" name="accion" value="agregar">
+    <?php if ($editando): ?>
+        <input type="hidden" name="accion" value="editar">
+        <input type="hidden" name="id" value="<?= e($editando['id']) ?>">
+    <?php else: ?>
+        <input type="hidden" name="accion" value="agregar">
+    <?php endif; ?>
     <label>Grado
         <select name="grado_id" required>
             <option value="">— Elige —</option>
-            <?php $grado_elegido = (string) ($_POST['grado_id'] ?? $filtro); ?>
             <?php foreach ($grados as $g): ?>
-                <option value="<?= e($g['id']) ?>"<?= $grado_elegido === (string) $g['id'] ? ' selected' : '' ?>><?= e($g['nombre'] . ' ' . $g['seccion']) ?></option>
+                <option value="<?= e($g['id']) ?>"<?= (string) ($form['grado_id'] ?? '') === (string) $g['id'] ? ' selected' : '' ?>><?= e($g['nombre'] . ' ' . $g['seccion']) ?></option>
             <?php endforeach; ?>
         </select>
     </label>
+    <?php if ($editando): ?>
+        <p class="nota-chica">Si lo cambias de grado, sus notas anteriores se quedan en las clases del grado anterior.</p>
+    <?php endif; ?>
     <label>Código de carnet (puedes escanearlo con el lector)
-        <input type="text" name="codigo_carnet" maxlength="30" required value="<?= e($_POST['codigo_carnet'] ?? '') ?>">
+        <input type="text" name="codigo_carnet" maxlength="30" required value="<?= e($form['codigo_carnet'] ?? '') ?>">
     </label>
     <label>Nombre
-        <input type="text" name="nombre" maxlength="100" required value="<?= e($_POST['nombre'] ?? '') ?>">
+        <input type="text" name="nombre" maxlength="100" required value="<?= e($form['nombre'] ?? '') ?>">
     </label>
     <label>Apellido
-        <input type="text" name="apellido" maxlength="100" required value="<?= e($_POST['apellido'] ?? '') ?>">
+        <input type="text" name="apellido" maxlength="100" required value="<?= e($form['apellido'] ?? '') ?>">
     </label>
-    <button type="submit">Registrar alumno</button>
+    <button type="submit"><?= $editando ? 'Guardar cambios' : 'Registrar alumno' ?></button>
+    <?php if ($editando): ?><a href="<?= e($volver) ?>" class="cancelar">Cancelar</a><?php endif; ?>
 </form>
 <?php endif; ?>
 

@@ -53,7 +53,7 @@ require_once __DIR__ . '/../includes/encabezado.php';
         <li><a href="grados.php">Grados</a></li>
         <li><a href="clases.php">Clases</a></li>
         <li><a href="alumnos.php">Alumnos</a></li>
-    </ul>
+    </ul> 
 
 <?php else: ?>
 

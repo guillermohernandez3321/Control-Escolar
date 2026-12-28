@@ -7,7 +7,16 @@
 require_once __DIR__ . '/../includes/seguridad.php';
 solo_director();
 
-$errores = [];
+// Buscar un maestro SOLO si es de esta escuela
+function buscar_maestro(PDO $conexion, $id): ?array
+{
+    $c = $conexion->prepare('SELECT id, nombre, apellido, correo FROM usuarios WHERE id = ? AND escuela_id = ? AND rol = "maestro"');
+    $c->execute([$id, $_SESSION['escuela_id']]);
+    return $c->fetch() ?: null;
+}
+
+$errores  = [];
+$editando = isset($_GET['editar']) ? buscar_maestro($conexion, $_GET['editar']) : null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verificar();
@@ -24,7 +33,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirigir('maestros.php');
     }
 
-    // B) Agregar un maestro nuevo
+    // B) Editar nombre, apellido y correo (la contraseña no se toca aquí)
+    if ($accion === 'editar') {
+        $editando = buscar_maestro($conexion, $_POST['id'] ?? 0);
+        if (!$editando) { redirigir('maestros.php'); }
+
+        $nombre   = trim($_POST['nombre'] ?? '');
+        $apellido = trim($_POST['apellido'] ?? '');
+        $correo   = trim($_POST['correo'] ?? '');
+        if ($nombre === '' || $apellido === '') { $errores[] = 'Nombre y apellido son obligatorios.'; }
+        if (mb_strlen($nombre) > 100 || mb_strlen($apellido) > 100) { $errores[] = 'Nombre o apellido demasiado largos.'; }
+        if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || mb_strlen($correo) > 150) { $errores[] = 'El correo no es válido.'; }
+
+        if (count($errores) === 0) {
+            try {
+                $guardar = $conexion->prepare('UPDATE usuarios SET nombre = ?, apellido = ?, correo = ? WHERE id = ?');
+                $guardar->execute([$nombre, $apellido, $correo, $editando['id']]);
+                guardar_mensaje('exito', "Datos de $nombre $apellido actualizados.");
+                redirigir('maestros.php');
+            } catch (PDOException $ex) {
+                if (!es_duplicado($ex)) { throw $ex; }
+                $errores[] = 'Ya existe otro usuario con ese correo.';
+            }
+        }
+    }
+
+    // C) Agregar un maestro nuevo
     if ($accion === 'agregar') {
         $nombre     = trim($_POST['nombre'] ?? '');
         $apellido   = trim($_POST['apellido'] ?? '');
@@ -79,12 +113,13 @@ require_once __DIR__ . '/../includes/encabezado.php';
 <table class="tabla">
     <tr><th>Nombre</th><th>Correo</th><th>Clases</th><th>Estado</th><th>Acción</th></tr>
     <?php foreach ($maestros as $m): ?>
-        <tr<?= $m['activo'] ? '' : ' class="inactivo"' ?>>
+        <tr class="<?= $m['activo'] ? '' : 'inactivo' ?><?= $editando && $editando['id'] == $m['id'] ? ' editando' : '' ?>">
             <td><?= e($m['nombre'] . ' ' . $m['apellido']) ?></td>
             <td><?= e($m['correo']) ?></td>
             <td><?= e($m['clases']) ?></td>
             <td><?= $m['activo'] ? 'Activo' : 'Inactivo' ?></td>
-            <td>
+            <td class="acciones">
+                <a href="maestros.php?editar=<?= e($m['id']) ?>">Editar</a>
                 <form method="post" class="en-linea">
                     <?= csrf_campo() ?>
                     <input type="hidden" name="accion" value="cambiar_estado">
@@ -100,23 +135,32 @@ require_once __DIR__ . '/../includes/encabezado.php';
 </table>
 </div>
 
-<h2>Agregar maestro</h2>
-<form method="post" class="formulario">
+<?php $form = $_POST ?: ($editando ?? []); ?>
+<h2><?= $editando ? 'Editar maestro' : 'Agregar maestro' ?></h2>
+<form method="post" action="maestros.php" class="formulario">
     <?= csrf_campo() ?>
-    <input type="hidden" name="accion" value="agregar">
+    <?php if ($editando): ?>
+        <input type="hidden" name="accion" value="editar">
+        <input type="hidden" name="id" value="<?= e($editando['id']) ?>">
+    <?php else: ?>
+        <input type="hidden" name="accion" value="agregar">
+    <?php endif; ?>
     <label>Nombre
-        <input type="text" name="nombre" maxlength="100" required value="<?= e($_POST['nombre'] ?? '') ?>">
+        <input type="text" name="nombre" maxlength="100" required value="<?= e($form['nombre'] ?? '') ?>">
     </label>
     <label>Apellido
-        <input type="text" name="apellido" maxlength="100" required value="<?= e($_POST['apellido'] ?? '') ?>">
+        <input type="text" name="apellido" maxlength="100" required value="<?= e($form['apellido'] ?? '') ?>">
     </label>
     <label>Correo (con este inicia sesión)
-        <input type="email" name="correo" maxlength="150" required value="<?= e($_POST['correo'] ?? '') ?>">
+        <input type="email" name="correo" maxlength="150" required value="<?= e($form['correo'] ?? '') ?>">
     </label>
+    <?php if (!$editando): ?>
     <label>Contraseña inicial (mínimo 8 caracteres)
         <input type="password" name="contrasena" minlength="8" required>
     </label>
-    <button type="submit">Agregar maestro</button>
+    <?php endif; ?>
+    <button type="submit"><?= $editando ? 'Guardar cambios' : 'Agregar maestro' ?></button>
+    <?php if ($editando): ?><a href="maestros.php" class="cancelar">Cancelar</a><?php endif; ?>
 </form>
 
 <?php require_once __DIR__ . '/../includes/pie.php';

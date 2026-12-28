@@ -82,3 +82,23 @@ function es_duplicado(PDOException $ex): bool
 {
     return ($ex->errorInfo[1] ?? null) === 1062;
 }
+
+// 8. ¿El error de MySQL es porque el dato ya se está usando en otra tabla (FOREIGN KEY)? Código 1451.
+//    Ejemplo: borrar un grado que ya tiene alumnos.
+function esta_en_uso(PDOException $ex): bool
+{
+    return ($ex->errorInfo[1] ?? null) === 1451;
+}
+
+// 9. Botón "Eliminar" que pide confirmación antes de enviar.
+function boton_eliminar(int $id, string $pregunta, string $accion_url = ''): string
+{
+    $action = $accion_url !== '' ? ' action="' . e($accion_url) . '"' : '';
+    return '<form method="post" class="en-linea"' . $action
+         . ' onsubmit="return confirm(\'' . e(addslashes($pregunta)) . '\')">'
+         . csrf_campo()
+         . '<input type="hidden" name="accion" value="eliminar">'
+         . '<input type="hidden" name="id" value="' . $id . '">'
+         . '<button type="submit" class="boton-peligro">Eliminar</button>'
+         . '</form>';
+}

@@ -13,11 +13,11 @@ y solo ve sus propios datos.
 | Inicio y cierre de sesión (contraseñas encriptadas) | Todos |
 | Menú y permisos según el rol (director / maestro) | Todos |
 | Configuración de la escuela: puntos de zona, examen, laboratorio, nota mínima y cantidad de períodos | Director |
-| Períodos (bimestres, trimestres…) | Director |
-| Maestros: agregar, activar y desactivar | Director |
-| Grados y secciones | Director |
-| Clases: crear y asignar maestro | Director |
-| Alumnos: registrar con código de carnet, retirar y reactivar | Director |
+| Períodos (bimestres, trimestres…): agregar, editar y eliminar | Director |
+| Maestros: agregar, editar, activar y desactivar | Director |
+| Grados y secciones: agregar, editar y eliminar | Director |
+| Clases: crear, editar, eliminar y asignar maestro | Director |
+| Alumnos: registrar con código de carnet, editar, eliminar, retirar y reactivar | Director |
 | Asistencia de entrada con lector de código de barras | Director y maestros |
 | Asistencia en clase con lector (solo alumnos del grado de la clase) | Maestro (sus clases) y director |
 | Reporte de faltas por fecha | Director y maestros |
@@ -87,6 +87,9 @@ y solo ve sus propios datos.
 **Cambia estas contraseñas antes de usar el sistema en una escuela real**, y borra `public/prueba_conexion.php`.
 
 ---
+
+> Solo se puede **eliminar** lo que todavía no se usa (por ejemplo, un grado sin alumnos o un alumno sin
+> asistencia ni notas). Así nunca se pierde información; para un alumno que se va, se usa **Retirar**.
 
 ## Seguridad
 

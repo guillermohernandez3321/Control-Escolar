@@ -326,3 +326,30 @@ tr.inactivo td {
         padding: 12px;
     }
 }
+
+/* 14. Editar y eliminar */
+.acciones {
+    white-space: nowrap;
+}
+
+.acciones a {
+    margin-right: 6px;
+}
+
+.boton-peligro,
+.en-linea .boton-peligro {
+    padding: 6px 12px;
+    background: var(--rojo-texto);
+    color: var(--blanco);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.cancelar {
+    margin-left: 12px;
+}
+
+tr.editando td {
+    background: #fff4d6;
+}
