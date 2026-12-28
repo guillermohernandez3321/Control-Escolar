@@ -5,7 +5,7 @@
 // =====================================================
 
 // 1. Recuperar la sesión actual
-session_start();
+require_once __DIR__ . '/../includes/sesion.php';
 
 // 2. Vaciar los datos guardados (usuario_id, nombre, rol...)
 $_SESSION = [];

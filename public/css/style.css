@@ -154,3 +154,175 @@ main {
     padding: 8px;
     border-radius: 4px;
 }
+/* 7. Menú de navegación (debajo de la barra azul) */
+header .usuario {
+    font-size: 14px;
+}
+
+.menu {
+    background: #dde6f0;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.menu a {
+    color: var(--azul);
+    text-decoration: none;
+    padding: 10px 12px;
+}
+
+.menu a:hover,
+.menu a.activo {
+    background: var(--azul);
+    color: var(--blanco);
+}
+
+/* 8. Mensajes de aviso (amarillo) y textos pequeños */
+.aviso {
+    background: #fff4d6;
+    color: #7a5a00;
+    padding: 8px;
+    border-radius: 4px;
+}
+
+.nota-chica {
+    color: #5a6b7d;
+    font-size: 13px;
+}
+
+/* 9. Formularios pequeños dentro de una tabla, filtros y listas desplegables */
+.en-linea {
+    display: inline;
+}
+
+.en-linea button,
+.filtro button,
+.boton {
+    padding: 6px 12px;
+    background: var(--azul);
+    color: var(--blanco);
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.filtro {
+    margin: 15px 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+select,
+.formulario select {
+    padding: 7px;
+    max-width: 100%;
+}
+
+.formulario select {
+    width: 100%;
+    margin-top: 4px;
+}
+
+tr.inactivo td {
+    color: #8a96a3;
+}
+
+/* 10. Casilla grande del lector de código de barras */
+.lector {
+    display: flex;
+    gap: 10px;
+    margin: 15px 0;
+    max-width: 600px;
+}
+
+.lector input {
+    flex: 1;
+    font-size: 22px;
+    padding: 12px;
+    border: 3px solid var(--azul);
+    border-radius: 6px;
+}
+
+.lector button {
+    padding: 0 20px;
+    font-size: 16px;
+    background: var(--azul);
+    color: var(--blanco);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* 11. Notas: casillas pequeñas y resultado GANA / PIERDE */
+.tabla-notas input {
+    width: 80px;
+    padding: 5px;
+}
+
+.gana,
+.pierde {
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.gana {
+    background: #e2f5e4;
+    color: #1e6b2c;
+}
+
+.pierde {
+    background: var(--rojo-fondo);
+    color: var(--rojo-texto);
+}
+
+/* 12. Tarjetas del panel del director */
+.tarjetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.tarjeta {
+    background: var(--blanco);
+    border-radius: 8px;
+    padding: 15px 20px;
+    min-width: 140px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.tarjeta span {
+    display: block;
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--azul);
+}
+
+/* 13. Celular: que las tablas se puedan deslizar y no se salgan */
+.tabla-scroll {
+    overflow-x: auto;
+}
+
+@media (max-width: 600px) {
+    main {
+        padding: 15px;
+    }
+    header {
+        padding: 12px 15px;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+    .tabla {
+        min-width: 0;
+    }
+    .lector {
+        flex-direction: column;
+    }
+    .lector button {
+        padding: 12px;
+    }
+}

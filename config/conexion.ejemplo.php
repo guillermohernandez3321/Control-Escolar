@@ -24,6 +24,8 @@ try {
         ]
     );
 } catch (PDOException $e) {
-    // 3. Si falla, mostrar el motivo y detener la página
-    die('Error al conectar con la base de datos: ' . $e->getMessage());
+    // 3. Si falla: guardar el detalle técnico en el registro de errores de PHP
+    //    y mostrar al usuario un mensaje sencillo (sin datos que ayuden a un atacante)
+    error_log('AsisNota - error de conexión: ' . $e->getMessage());
+    die('No se pudo conectar con la base de datos. Revisa que MySQL esté encendido.');
 }
