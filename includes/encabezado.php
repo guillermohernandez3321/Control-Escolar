@@ -16,6 +16,7 @@ if (es_director()) {
     $menu[] = ['grados.php', 'Grados'];
     $menu[] = ['clases.php', 'Clases'];
     $menu[] = ['alumnos.php', 'Alumnos'];
+    $menu[] = ['boleta.php', 'Boletas'];
 }
 $menu[] = ['asistencia_entrada.php', 'Entrada'];
 $menu[] = ['asistencia_clase.php', 'Asistencia en clase'];

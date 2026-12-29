@@ -353,3 +353,119 @@ tr.inactivo td {
 tr.editando td {
     background: #fff4d6;
 }
+
+/* 15. Carga masiva */
+.texto-error {
+    color: var(--rojo-texto);
+    font-weight: bold;
+}
+
+.formulario .casilla {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: normal;
+    color: inherit;
+}
+
+.formulario .casilla input {
+    width: auto;
+    margin: 0;
+}
+
+/* 16. Boletas (en pantalla y al imprimir) */
+.boleta {
+    background: var(--blanco);
+    padding: 25px 30px;
+    margin: 20px 0;
+    max-width: 900px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.boleta .boleta-encabezado {
+    background: none;
+    color: inherit;
+    padding: 0 0 10px;
+    border-bottom: 3px solid var(--azul);
+}
+
+.boleta-encabezado h2 {
+    margin: 0;
+    color: var(--azul);
+}
+
+.boleta-encabezado p {
+    margin: 4px 0 0;
+}
+
+.boleta-titulo {
+    text-align: right;
+    font-weight: bold;
+}
+
+.boleta-datos {
+    width: 100%;
+    margin: 15px 0;
+    border-collapse: collapse;
+}
+
+.boleta-datos th {
+    text-align: left;
+    color: var(--azul);
+    padding: 4px 8px 4px 0;
+    width: 1%;
+    white-space: nowrap;
+}
+
+.boleta-datos td {
+    padding: 4px 20px 4px 0;
+}
+
+.boleta-notas {
+    width: 100%;
+}
+
+.boleta-firmas {
+    display: flex;
+    justify-content: space-around;
+    margin-top: 60px;
+    text-align: center;
+}
+
+@media print {
+    header,
+    .menu,
+    .no-imprimir,
+    .exito,
+    .error,
+    .aviso {
+        display: none !important;
+    }
+    body,
+    main {
+        background: #fff;
+        padding: 0;
+        margin: 0;
+    }
+    .boleta {
+        box-shadow: none;
+        border-radius: 0;
+        margin: 0;
+        padding: 0;
+        max-width: none;
+        page-break-after: always;
+        break-after: page;
+    }
+    .boleta:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+    }
+    .boleta .boleta-encabezado {
+        display: flex !important;
+    }
+    .tabla th {
+        background: #eee !important;
+        color: #000 !important;
+    }
+}

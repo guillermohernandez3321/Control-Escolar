@@ -121,6 +121,7 @@ require_once __DIR__ . '/../includes/encabezado.php';
 ?>
 
 <h1>Alumnos</h1>
+<p><a href="alumnos_carga.php">📄 Carga masiva desde Excel (muchos alumnos a la vez)</a></p>
 
 <?php if (count($errores) > 0): ?>
     <div class="error"><ul><?php foreach ($errores as $x): ?><li><?= e($x) ?></li><?php endforeach; ?></ul></div>

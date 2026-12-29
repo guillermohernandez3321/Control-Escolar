@@ -19,6 +19,8 @@ y solo ve sus propios datos.
 | Grados y secciones: agregar, editar y eliminar | Director |
 | Clases: crear, editar, eliminar y asignar maestro | Director |
 | Alumnos: registrar con código de carnet, editar, eliminar, retirar y reactivar | Director |
+| **Carga masiva de alumnos** desde Excel (CSV), con vista previa de errores | Director |
+| **Boletas de notas para imprimir** (un alumno o todo el grado, una por página) | Director |
 | Asistencia de entrada con lector de código de barras, marcar a mano (olvidó el carnet) y quitar marcas | Director y maestros |
 | Asistencia en clase con lector, marcar presente a mano y quitar marcas (solo alumnos del grado) | Maestro (sus clases) y director |
 | Reporte de faltas por fecha | Director y maestros |
@@ -63,7 +65,7 @@ y solo ve sus propios datos.
 | `includes/funciones.php` | Funciones comunes: `e()`, token CSRF, mensajes, validaciones |
 | `includes/seguridad.php` | Protege las páginas, revisa que el usuario siga activo y maneja los permisos |
 | `includes/encabezado.php`, `pie.php` | Parte de arriba (con el menú) y de abajo de las páginas internas |
-| `public/` | Las páginas: `login`, `inicio`, `perfil`, `escuela`, `periodos`, `maestros`, `grados`, `clases`, `alumnos`, `asistencia_entrada`, `asistencia_clase`, `reporte_faltas`, `notas`, `nota_final`, `salir` |
+| `public/` | Las páginas: `login`, `inicio`, `perfil`, `boleta`, `alumnos_carga`, `escuela`, `periodos`, `maestros`, `grados`, `clases`, `alumnos`, `asistencia_entrada`, `asistencia_clase`, `reporte_faltas`, `notas`, `nota_final`, `salir` |
 | `respaldo/respaldo.bat` | Hace una copia de seguridad de la base de datos (Windows) |
 | `respaldo/respaldo.ejemplo.cnf` | Plantilla con el usuario y la contraseña para la copia (`respaldo.cnf` **no se sube**) |
 | `.htaccess` en `config`, `includes`, `database` y `respaldo` | Impiden abrir esas carpetas desde el navegador |
