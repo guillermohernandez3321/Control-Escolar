@@ -178,3 +178,16 @@ CREATE TABLE IF NOT EXISTS notas (
   -- Zona + examen (la nota normal) no puede pasar de 100
   CONSTRAINT chk_notas_normal_max_100 CHECK (zona + examen <= 100)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 12. Tabla "intentos_login": guarda los intentos FALLIDOS de iniciar sesión.
+--     Sirve para bloquear por un rato a quien prueba muchas contraseñas.
+CREATE TABLE IF NOT EXISTS intentos_login (
+  id       INT AUTO_INCREMENT PRIMARY KEY,
+  correo   VARCHAR(150) NOT NULL,
+  ip       VARCHAR(45) NOT NULL,
+  momento  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  -- Índices: para buscar rápido los intentos recientes por correo o por IP
+  INDEX idx_intentos_correo (correo, momento),
+  INDEX idx_intentos_ip (ip, momento)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

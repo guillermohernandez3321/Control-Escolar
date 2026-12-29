@@ -55,7 +55,7 @@ y solo ve sus propios datos.
 |---|---|
 | `config/conexion.ejemplo.php` | Plantilla de la conexión a la base de datos |
 | `config/conexion.php` | Conexión real con tu contraseña (**no se sube a GitHub**) |
-| `database/asisnota.sql` | Crea la base de datos y las 9 tablas |
+| `database/asisnota.sql` | Crea la base de datos y sus 10 tablas |
 | `database/datos_prueba.sql` | Escuela, usuarios, grados, clases, alumnos y períodos de prueba |
 | `database/cambios/` | Cambios para una base que ya existe (ejecutar una sola vez, en orden) |
 | `database/consultas/nota_final.sql` | La consulta de la nota final, para probarla en Workbench |
@@ -100,6 +100,7 @@ y solo ve sus propios datos.
 ## Seguridad
 
 - Contraseñas **encriptadas** (`password_hash` / `password_verify`).
+- **Límite de intentos**: 5 fallos con el mismo correo (o 20 desde la misma red) bloquean el login 15 minutos.
 - **Consultas preparadas** en todas las consultas (contra inyección SQL).
 - Todo lo que se muestra pasa por `e()` (`htmlspecialchars`).
 - **Token CSRF** en todos los formularios.
