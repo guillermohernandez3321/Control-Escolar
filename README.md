@@ -19,8 +19,8 @@ y solo ve sus propios datos.
 | Grados y secciones: agregar, editar y eliminar | Director |
 | Clases: crear, editar, eliminar y asignar maestro | Director |
 | Alumnos: registrar con código de carnet, editar, eliminar, retirar y reactivar | Director |
-| Asistencia de entrada con lector de código de barras | Director y maestros |
-| Asistencia en clase con lector (solo alumnos del grado de la clase) | Maestro (sus clases) y director |
+| Asistencia de entrada con lector de código de barras, marcar a mano (olvidó el carnet) y quitar marcas | Director y maestros |
+| Asistencia en clase con lector, marcar presente a mano y quitar marcas (solo alumnos del grado) | Maestro (sus clases) y director |
 | Reporte de faltas por fecha | Director y maestros |
 | Ingreso de notas por clase y período, validadas con las reglas de la escuela | Maestro (sus clases) y director |
 | Nota final del año y resultado GANA / PIERDE | Maestro (sus clases) y director |
@@ -88,6 +88,8 @@ y solo ve sus propios datos.
 **Cambia estas contraseñas antes de usar el sistema en una escuela real**, y borra `public/prueba_conexion.php`.
 
 ---
+
+> El maestro corrige la asistencia **solo del día de hoy**; el director puede corregir **cualquier fecha pasada**.
 
 > Solo se puede **eliminar** lo que todavía no se usa (por ejemplo, un grado sin alumnos o un alumno sin
 > asistencia ni notas). Así nunca se pierde información; para un alumno que se va, se usa **Retirar**.

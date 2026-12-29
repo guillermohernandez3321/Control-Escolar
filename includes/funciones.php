@@ -102,3 +102,16 @@ function boton_eliminar(int $id, string $pregunta, string $accion_url = ''): str
          . '<button type="submit" class="boton-peligro">Eliminar</button>'
          . '</form>';
 }
+
+// 10. La fecha de hoy según MySQL (la misma que usa la asistencia)
+function hoy(PDO $conexion): string
+{
+    return (string) $conexion->query('SELECT CURDATE()')->fetchColumn();
+}
+
+// 11. Hora para mostrar: "07:15". Las marcas a mano de otro día se guardan con 00:00 y se muestran como "a mano".
+function hora_corta($hora): string
+{
+    $h = substr((string) $hora, 0, 5);
+    return $h === '00:00' ? 'a mano' : $h;
+}
