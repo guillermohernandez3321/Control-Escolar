@@ -36,6 +36,7 @@ $menu[] = ['nota_final.php', 'Nota final'];
         <strong>AsisNota</strong>
         <span class="usuario">
             <?= e($_SESSION['nombre']) ?> (<?= e($_SESSION['rol']) ?>) ·
+            <a href="perfil.php">Mi perfil</a> ·
             <a href="salir.php">Cerrar sesión</a>
         </span>
     </header>

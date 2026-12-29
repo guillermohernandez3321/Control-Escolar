@@ -11,10 +11,11 @@ y solo ve sus propios datos.
 | Función | Quién la usa |
 |---|---|
 | Inicio y cierre de sesión (contraseñas encriptadas) | Todos |
+| Mi perfil: cambiar la propia contraseña | Todos |
 | Menú y permisos según el rol (director / maestro) | Todos |
 | Configuración de la escuela: puntos de zona, examen, laboratorio, nota mínima y cantidad de períodos | Director |
 | Períodos (bimestres, trimestres…): agregar, editar y eliminar | Director |
-| Maestros: agregar, editar, activar y desactivar | Director |
+| Maestros: agregar, editar, activar, desactivar y restablecer contraseña | Director |
 | Grados y secciones: agregar, editar y eliminar | Director |
 | Clases: crear, editar, eliminar y asignar maestro | Director |
 | Alumnos: registrar con código de carnet, editar, eliminar, retirar y reactivar | Director |
@@ -61,7 +62,7 @@ y solo ve sus propios datos.
 | `includes/funciones.php` | Funciones comunes: `e()`, token CSRF, mensajes, validaciones |
 | `includes/seguridad.php` | Protege las páginas, revisa que el usuario siga activo y maneja los permisos |
 | `includes/encabezado.php`, `pie.php` | Parte de arriba (con el menú) y de abajo de las páginas internas |
-| `public/` | Las páginas: `login`, `inicio`, `escuela`, `periodos`, `maestros`, `grados`, `clases`, `alumnos`, `asistencia_entrada`, `asistencia_clase`, `reporte_faltas`, `notas`, `nota_final`, `salir` |
+| `public/` | Las páginas: `login`, `inicio`, `perfil`, `escuela`, `periodos`, `maestros`, `grados`, `clases`, `alumnos`, `asistencia_entrada`, `asistencia_clase`, `reporte_faltas`, `notas`, `nota_final`, `salir` |
 | `.htaccess` en `config`, `includes` y `database` | Impiden abrir esas carpetas desde el navegador |
 
 ---
