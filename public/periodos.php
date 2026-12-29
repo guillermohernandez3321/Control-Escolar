@@ -23,6 +23,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verificar();
     $accion = $_POST['accion'] ?? '';
 
+    // C) Cerrar o reabrir un período (cerrado = ya no se pueden cambiar sus notas)
+    if ($accion === 'cambiar_cierre') {
+        $periodo = buscar_periodo($conexion, $_POST['id'] ?? 0);
+        if ($periodo) {
+            $nuevo = (int) $periodo['cerrado'] === 1 ? 0 : 1;
+            $conexion->prepare('UPDATE periodos SET cerrado = ? WHERE id = ?')->execute([$nuevo, $periodo['id']]);
+            guardar_mensaje('exito', $nuevo
+                ? "\"{$periodo['nombre']} {$periodo['anio']}\" cerrado: ya nadie puede cambiar sus notas."
+                : "\"{$periodo['nombre']} {$periodo['anio']}\" reabierto: se pueden cambiar sus notas otra vez.");
+        }
+        redirigir('periodos.php');
+    }
+
     // A) Eliminar (solo si todavía no tiene notas)
     if ($accion === 'eliminar') {
         try {
@@ -97,6 +110,8 @@ require_once __DIR__ . '/../includes/encabezado.php';
 <h1>Períodos</h1>
 <p>Tu escuela usa <strong><?= e($escuela['cantidad_periodos']) ?></strong> períodos por año
    (se cambia en <a href="escuela.php">Configuración</a>).</p>
+<p class="nota-chica">Cuando un período termine y las notas estén revisadas, <strong>ciérralo</strong>: así nadie puede cambiarlas después.
+   Si hay que corregir algo, lo puedes <strong>reabrir</strong>.</p>
 
 <?php if (count($errores) > 0): ?>
     <div class="error"><ul><?php foreach ($errores as $x): ?><li><?= e($x) ?></li><?php endforeach; ?></ul></div>
@@ -104,7 +119,7 @@ require_once __DIR__ . '/../includes/encabezado.php';
 
 <div class="tabla-scroll">
 <table class="tabla">
-    <tr><th>Año</th><th>N.º</th><th>Nombre</th><th>Inicio</th><th>Fin</th><th>Acciones</th></tr>
+    <tr><th>Año</th><th>N.º</th><th>Nombre</th><th>Inicio</th><th>Fin</th><th>Notas</th><th>Acciones</th></tr>
     <?php foreach ($periodos as $p): ?>
         <tr<?= $editando && $editando['id'] == $p['id'] ? ' class="editando"' : '' ?>>
             <td><?= e($p['anio']) ?></td>
@@ -112,14 +127,22 @@ require_once __DIR__ . '/../includes/encabezado.php';
             <td><?= e($p['nombre']) ?></td>
             <td><?= e($p['fecha_inicio']) ?></td>
             <td><?= e($p['fecha_fin']) ?></td>
+            <td><?= $p['cerrado'] ? '<span class="pierde">🔒 Cerrado</span>' : '<span class="gana">Abierto</span>' ?></td>
             <td class="acciones">
                 <a href="periodos.php?editar=<?= e($p['id']) ?>">Editar</a>
+                <form method="post" class="en-linea"
+                      onsubmit="return confirm('<?= $p['cerrado'] ? '¿Reabrir este período? Los maestros podrán cambiar sus notas.' : '¿Cerrar este período? Nadie podrá cambiar sus notas hasta que lo reabras.' ?>')">
+                    <?= csrf_campo() ?>
+                    <input type="hidden" name="accion" value="cambiar_cierre">
+                    <input type="hidden" name="id" value="<?= e($p['id']) ?>">
+                    <button type="submit"><?= $p['cerrado'] ? 'Reabrir' : 'Cerrar' ?></button>
+                </form>
                 <?= boton_eliminar((int) $p['id'], '¿Eliminar ' . $p['nombre'] . ' ' . $p['anio'] . '?') ?>
             </td>
         </tr>
     <?php endforeach; ?>
     <?php if (count($periodos) === 0): ?>
-        <tr><td colspan="6">Todavía no hay períodos.</td></tr>
+        <tr><td colspan="7">Todavía no hay períodos.</td></tr>
     <?php endif; ?>
 </table>
 </div>

@@ -14,7 +14,7 @@ y solo ve sus propios datos.
 | Mi perfil: cambiar la propia contraseña | Todos |
 | Menú y permisos según el rol (director / maestro) | Todos |
 | Configuración de la escuela: puntos de zona, examen, laboratorio, nota mínima y cantidad de períodos | Director |
-| Períodos (bimestres, trimestres…): agregar, editar y eliminar | Director |
+| Períodos (bimestres, trimestres…): agregar, editar, eliminar, **cerrar y reabrir** | Director |
 | Maestros: agregar, editar, activar, desactivar y restablecer contraseña | Director |
 | Grados y secciones: agregar, editar y eliminar | Director |
 | Clases: crear, editar, eliminar y asignar maestro | Director |
@@ -57,6 +57,7 @@ y solo ve sus propios datos.
 | `config/conexion.php` | Conexión real con tu contraseña (**no se sube a GitHub**) |
 | `database/asisnota.sql` | Crea la base de datos y las 9 tablas |
 | `database/datos_prueba.sql` | Escuela, usuarios, grados, clases, alumnos y períodos de prueba |
+| `database/cambios/` | Cambios para una base que ya existe (ejecutar una sola vez, en orden) |
 | `database/consultas/nota_final.sql` | La consulta de la nota final, para probarla en Workbench |
 | `includes/sesion.php` | Inicia la sesión de forma segura |
 | `includes/funciones.php` | Funciones comunes: `e()`, token CSRF, mensajes, validaciones |
@@ -88,6 +89,8 @@ y solo ve sus propios datos.
 **Cambia estas contraseñas antes de usar el sistema en una escuela real**, y borra `public/prueba_conexion.php`.
 
 ---
+
+> Un período **cerrado** ya no deja cambiar sus notas (ni al maestro ni al director) hasta que el director lo reabra.
 
 > El maestro corrige la asistencia **solo del día de hoy**; el director puede corregir **cualquier fecha pasada**.
 

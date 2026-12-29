@@ -55,6 +55,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         guardar_mensaje('error', 'Elige una de tus clases y un período.');
         redirigir('notas.php');
     }
+    // Período cerrado: no se guarda nada
+    if ((int) $periodo['cerrado'] === 1) {
+        guardar_mensaje('error', "El período \"{$periodo['nombre']} {$periodo['anio']}\" está cerrado. Pídele al director que lo reabra.");
+        redirigir('notas.php?clase=' . urlencode((string) $clase['id']) . '&periodo=' . urlencode((string) $periodo['id']));
+    }
 
     $max_zona   = (int) $escuela['puntos_zona'];
     $max_examen = (int) $escuela['puntos_examen'];
@@ -143,7 +148,7 @@ require_once __DIR__ . '/../includes/encabezado.php';
             <select name="periodo">
                 <option value="">— Elige —</option>
                 <?php foreach ($periodos as $p): ?>
-                    <option value="<?= e($p['id']) ?>"<?= $periodo && $periodo['id'] == $p['id'] ? ' selected' : '' ?>><?= e($p['anio'] . ' — ' . $p['nombre']) ?></option>
+                    <option value="<?= e($p['id']) ?>"<?= $periodo && $periodo['id'] == $p['id'] ? ' selected' : '' ?>><?= e($p['anio'] . ' — ' . $p['nombre'] . ($p['cerrado'] ? ' (cerrado)' : '')) ?></option>
                 <?php endforeach; ?>
             </select>
         </label>
@@ -161,6 +166,11 @@ require_once __DIR__ . '/../includes/encabezado.php';
     <?php if (count($alumnos) === 0): ?>
         <p class="aviso">Este grado no tiene alumnos activos.</p>
     <?php else: ?>
+    <?php $cerrado = (int) $periodo['cerrado'] === 1; ?>
+    <?php if ($cerrado): ?>
+        <p class="aviso">🔒 Este período está <strong>cerrado</strong>: puedes ver las notas, pero no cambiarlas.
+           <?= es_director() ? 'Puedes reabrirlo en <a href="periodos.php">Períodos</a>.' : 'Si hay que corregir algo, pídele al director que lo reabra.' ?></p>
+    <?php endif; ?>
     <form method="post">
         <?= csrf_campo() ?>
         <input type="hidden" name="clase_id" value="<?= e($clase['id']) ?>">
@@ -171,16 +181,18 @@ require_once __DIR__ . '/../includes/encabezado.php';
             <?php foreach ($alumnos as $a): ?>
                 <tr>
                     <td><?= e($a['apellido'] . ', ' . $a['nombre']) ?></td>
-                    <td><input type="number" step="0.01" min="0" max="<?= e($escuela['puntos_zona']) ?>" name="zona[<?= e($a['id']) ?>]" value="<?= e($a['zona'] ?? '') ?>"></td>
-                    <td><input type="number" step="0.01" min="0" max="<?= e($escuela['puntos_examen']) ?>" name="examen[<?= e($a['id']) ?>]" value="<?= e($a['examen'] ?? '') ?>"></td>
-                    <td><input type="number" step="0.01" min="0" max="<?= e($escuela['max_puntos_lab']) ?>" name="laboratorio[<?= e($a['id']) ?>]" value="<?= e($a['laboratorio'] ?? '') ?>"></td>
+                    <td><input type="number" step="0.01" min="0" max="<?= e($escuela['puntos_zona']) ?>" name="zona[<?= e($a['id']) ?>]"<?= $cerrado ? ' disabled' : '' ?> value="<?= e($a['zona'] ?? '') ?>"></td>
+                    <td><input type="number" step="0.01" min="0" max="<?= e($escuela['puntos_examen']) ?>" name="examen[<?= e($a['id']) ?>]"<?= $cerrado ? ' disabled' : '' ?> value="<?= e($a['examen'] ?? '') ?>"></td>
+                    <td><input type="number" step="0.01" min="0" max="<?= e($escuela['max_puntos_lab']) ?>" name="laboratorio[<?= e($a['id']) ?>]"<?= $cerrado ? ' disabled' : '' ?> value="<?= e($a['laboratorio'] ?? '') ?>"></td>
                     <td><?= e(total_bimestre($a)) ?></td>
                 </tr>
             <?php endforeach; ?>
         </table>
         </div>
-        <p class="nota-chica">Deja la fila vacía si todavía no tiene nota. Si llenas una casilla, las vacías de esa fila cuentan como 0.</p>
-        <button type="submit" class="boton">Guardar notas</button>
+        <?php if (!$cerrado): ?>
+            <p class="nota-chica">Deja la fila vacía si todavía no tiene nota. Si llenas una casilla, las vacías de esa fila cuentan como 0.</p>
+            <button type="submit" class="boton">Guardar notas</button>
+        <?php endif; ?>
     </form>
     <?php endif; ?>
 <?php endif; ?>

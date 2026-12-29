@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS periodos (
   nombre        VARCHAR(50) NOT NULL,
   fecha_inicio  DATE NOT NULL,
   fecha_fin     DATE NOT NULL,
+  cerrado       TINYINT NOT NULL DEFAULT 0,   -- 1 = cerrado: ya no se pueden cambiar sus notas
 
   -- Cada período pertenece a una escuela que debe existir
   CONSTRAINT fk_periodos_escuela FOREIGN KEY (escuela_id) REFERENCES escuela(id),

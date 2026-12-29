@@ -26,7 +26,7 @@ $periodos = [];
 $filas = [];
 if ($clase && $anio) {
     // 1. Períodos de ese año
-    $consulta = $conexion->prepare('SELECT id, numero, nombre FROM periodos WHERE escuela_id = ? AND anio = ? ORDER BY numero');
+    $consulta = $conexion->prepare('SELECT id, numero, nombre, cerrado FROM periodos WHERE escuela_id = ? AND anio = ? ORDER BY numero');
     $consulta->execute([$_SESSION['escuela_id'], $anio]);
     $periodos = $consulta->fetchAll();
 
@@ -113,7 +113,7 @@ require_once __DIR__ . '/../includes/encabezado.php';
         <table class="tabla">
             <tr>
                 <th>Alumno</th>
-                <?php foreach ($periodos as $p): ?><th><?= e($p['nombre']) ?></th><?php endforeach; ?>
+                <?php foreach ($periodos as $p): ?><th><?= e($p['nombre']) ?><?= $p['cerrado'] ? ' 🔒' : '' ?></th><?php endforeach; ?>
                 <th>Suma</th><th>Nota final</th><th>Resultado</th>
             </tr>
             <?php foreach ($filas as $f): ?>
