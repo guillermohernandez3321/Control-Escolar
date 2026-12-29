@@ -1,5 +1,6 @@
 # Datos de conexión con la contraseña real: NUNCA subir
 config/conexion.php
+respaldo/respaldo.cnf
 
 # Archivos del sistema operativo
 Thumbs.db
@@ -8,3 +9,7 @@ desktop.ini
 
 # Notas personales de trabajo (no son parte del programa)
 CLAUDE.md
+
+# Copias de seguridad (por si alguna queda dentro del proyecto)
+*.sql.bak
+respaldos/

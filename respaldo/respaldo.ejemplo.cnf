@@ -1,0 +1,10 @@
+# =====================================================
+# AsisNota: datos para entrar a MySQL al hacer la copia de seguridad (PLANTILLA)
+# Copia este archivo como "respaldo.cnf" y escribe tu contraseña real.
+# "respaldo.cnf" NO se sube a GitHub (está en .gitignore).
+# =====================================================
+[client]
+user=root
+password=TU_CONTRASEÑA_AQUI
+host=localhost
+port=3306

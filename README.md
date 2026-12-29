@@ -64,7 +64,9 @@ y solo ve sus propios datos.
 | `includes/seguridad.php` | Protege las páginas, revisa que el usuario siga activo y maneja los permisos |
 | `includes/encabezado.php`, `pie.php` | Parte de arriba (con el menú) y de abajo de las páginas internas |
 | `public/` | Las páginas: `login`, `inicio`, `perfil`, `escuela`, `periodos`, `maestros`, `grados`, `clases`, `alumnos`, `asistencia_entrada`, `asistencia_clase`, `reporte_faltas`, `notas`, `nota_final`, `salir` |
-| `.htaccess` en `config`, `includes` y `database` | Impiden abrir esas carpetas desde el navegador |
+| `respaldo/respaldo.bat` | Hace una copia de seguridad de la base de datos (Windows) |
+| `respaldo/respaldo.ejemplo.cnf` | Plantilla con el usuario y la contraseña para la copia (`respaldo.cnf` **no se sube**) |
+| `.htaccess` en `config`, `includes`, `database` y `respaldo` | Impiden abrir esas carpetas desde el navegador |
 
 ---
 
@@ -90,6 +92,44 @@ y solo ve sus propios datos.
 
 ---
 
+## Copias de seguridad
+
+Una copia de seguridad es un archivo `.sql` con **toda** la base de datos. Si la computadora falla o se borra algo,
+con ese archivo se recupera todo.
+
+### Preparar (una sola vez)
+
+1. En la carpeta `respaldo`, copia `respaldo.ejemplo.cnf` como **`respaldo.cnf`** y escribe tu contraseña de MySQL.
+2. Si tu MySQL no está en `C:\Program Files\MySQL\MySQL Server 8.0`, cambia la ruta en la parte 1 de `respaldo.bat`.
+
+### Hacer una copia
+
+Doble clic en `respaldo\respaldo.bat`. La copia se guarda en `Documentos\AsisNota_respaldos`
+con la fecha y la hora en el nombre (ej. `asisnota_2026-12-29_1800.sql`). Las copias de más de 30 días se borran solas.
+
+### Copia automática todos los días
+
+En la terminal (cmd), cambiando la ruta por la de tu proyecto:
+
+```bat
+schtasks /create /tn "AsisNota respaldo" /sc daily /st 18:00 /tr "\"C:\ruta\AsisNota\respaldo\respaldo.bat\" auto"
+```
+
+La computadora debe estar encendida a esa hora. Para quitarla: `schtasks /delete /tn "AsisNota respaldo"`.
+
+### Restaurar una copia
+
+⚠️ Esto **reemplaza** los datos actuales por los de la copia.
+
+1. En MySQL Workbench: **Server → Data Import**.
+2. Elige **Import from Self-Contained File** y busca el archivo `.sql` de la copia.
+3. Presiona **Start Import**.
+
+**Guarda también las copias fuera de la computadora** (USB, Google Drive u OneDrive): si se daña el disco, se pierden las dos cosas.
+Las copias tienen datos de alumnos: guárdalas en un lugar seguro.
+
+---
+
 > Un período **cerrado** ya no deja cambiar sus notas (ni al maestro ni al director) hasta que el director lo reabra.
 
 > El maestro corrige la asistencia **solo del día de hoy**; el director puede corregir **cualquier fecha pasada**.
@@ -108,4 +148,4 @@ y solo ve sus propios datos.
 - Permisos por rol con `solo_director()` y filtro por escuela en cada consulta; el maestro solo usa **sus** clases.
 - Si el director desactiva a un usuario, su sesión se cierra en la siguiente página.
 - Cookie de sesión `httponly` y `samesite`.
-- Carpetas internas protegidas con `.htaccess`; `config/conexion.php` está en `.gitignore`.
+- Carpetas internas protegidas con `.htaccess`; `config/conexion.php` y `respaldo/respaldo.cnf` están en `.gitignore`.

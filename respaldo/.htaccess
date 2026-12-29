@@ -1,0 +1,3 @@
+# Nadie puede abrir esta carpeta desde el navegador.
+# (Aquí está respaldo.cnf, que tiene la contraseña de MySQL.)
+Require all denied
